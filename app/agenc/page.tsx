@@ -49,7 +49,7 @@ export default function AgencPage() {
             <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted">Network</p>
             <p className="mt-1 text-lg">
               <span className="mr-2 inline-block h-2 w-2 rounded-full bg-storm align-middle" aria-hidden="true" />
-              Sandbox / devnet — not mainnet
+              Sandbox only — not on devnet or mainnet yet
             </p>
             <p className="mt-1 text-sm text-muted">No real SOL changes hands yet.</p>
           </div>
