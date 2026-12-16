@@ -1,0 +1,21 @@
+{
+  "name": "dreamstorm-agenc-worker",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "tsx src/run.ts",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@solana/kit": "6.10.0",
+    "@solana/program-client-core": "6.10.0",
+    "@tetsuo-ai/marketplace-sdk": "0.14.0",
+    "@vercel/blob": "2.9.0",
+    "ai": "7.1.7",
+    "litesvm": "1.1.0",
+    "tsx": "4.23.16"
+  }
+}
