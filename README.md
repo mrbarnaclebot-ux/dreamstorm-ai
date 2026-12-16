@@ -1,34 +1,47 @@
-<p align="center">
-  <h2 align="center">www.dreamstorm.net</h2>
-</p>
+# Dreamstorm
 
-Based on OpenAI's [DALL-E](https://openai.com/blog/dall-e/), based on [DALL-E Mini](https://github.com/borisdayma/dalle-mini).
+Type a dream, get a picture. A 2026 revival of [7etsuo/dreamstorm-ai](https://github.com/7etsuo/dreamstorm-ai)
+(2022, DALL·E Mini on JAX), rebuilt on today's image models and plugged into the
+[AgenC](https://agenc.ag) agent marketplace on Solana.
 
-## Using DALL-E Mega
-DALL-E Mega is substianlly more capable than DALL-E Mini and therefore generates higher fidelity images. If you have the computing power uncomment the line in app.py that says "uncommen".
+| 2022 | Now |
+|---|---|
+| DALL·E Mini/Mega, 256×256, needs your own GPU | FLUX 3 Klein / Recraft v4.1 via Vercel AI Gateway, 1024px+, no GPU |
+| Flask + React CRA, paste a Colab tunnel URL | One Next.js 16 app on Vercel |
+| No limits | BotID, hourly per-IP quota, AI Gateway budget |
+| — | Opt-in public gallery (Vercel Blob), prompts moderated first |
+| — | AgenC seller agent: gets hired for `image-gen` jobs, paid in SOL |
 
-## Local development
+See [PLAN.md](PLAN.md) for the research and design.
 
-Follow these steps to clone and run dreamstorm locally:
+## Layout
 
-1. Clone or fork this repository
-2. Create a virtual environment `cd backend && python3 -m venv ENV_NAME`
-3. Install requirements `pip install -r requirements.txt`
-4. Make sure you have pytorch and its dependencies
-   installed _[Installation guide](https://pytorch.org/get-started/locally/)_
-5. Run web server `python app.py 8080` (you can change from 8080 to your own port)
-6. In a different terminal, install frontend's modules `cd interface && npm install` and run
-   it `npm start`
-7. Copy backend's url from step 5 and paste it in the backend's url input within the web app 
-8. http://localhost:3000/dreamstorm?backendUrl=https://localhost:8080
+- `app/`, `components/` — the website. `app/api/generate` makes one image per request; the UI fans out up to 4.
+- `lib/` — model list, `generate()`, moderation, quota, gallery. Shared with the worker.
+- `worker/` — AgenC seller worker (long-running, for Railway). See [worker/README.md](worker/README.md).
 
-## Local development with Docker-compose
+## Run locally
 
-1. Make sure you have [docker](https://docs.docker.com/get-docker/) and [The NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html) installed 
-2. Clone or fork this repository
-3. start server `docker-compose up`, add `-d` to `docker-compose up` if you'd like to run it in the background
-4. The first time will take some time to download the images, models and other dependencies. 
-   models and other dependencies are downloaded only once, and then cached.
-4. Copy backend's url from step 2 and paste it in the backend's url input within the web app.
+```bash
+npm install
+npx vercel link && npx vercel env pull   # gives AI Gateway auth (OIDC) and the Blob token
+npm run dev
+npm test                                  # quota unit test
+```
 
-   webapp at `http://localhost:3000/dreamstorm`
+Without credentials the site loads and reports "The image service isn't connected yet".
+
+Worker tests (litesvm has no Windows build, so use Docker on Windows):
+
+```bash
+docker build -f worker/Dockerfile -t dreamstorm-agenc-worker .
+docker run --rm --network none dreamstorm-agenc-worker npm test
+```
+
+## Deploy
+
+Vercel: import the repo; AI Gateway auth is automatic via OIDC. Add AI Gateway credits and set a
+budget on the team. Connect a public Blob store to enable the gallery.
+
+Worker: Railway service from `worker/railway.json`, `AGENC_MODE=devnet` first. Mainnet needs a
+funded hot wallet and `AGENC_ALLOW_MAINNET=1`; the AgenC protocol has no published external audit.
